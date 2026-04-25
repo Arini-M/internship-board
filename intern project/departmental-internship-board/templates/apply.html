@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Apply for {{ internship.title }} - {{ internship.company }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Job Summary Card -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <h4 class="text-primary mb-3">Applying for: {{ internship.title }}</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Company:</strong> {{ internship.company }}</p>
+                            <p class="mb-1"><strong>Location:</strong> {{ internship.location }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Duration:</strong> {{ internship.duration }}</p>
+                            <p class="mb-1"><strong>Min CGPA:</strong> {{ internship.min_cgpa }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Application Form -->
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-file-alt me-2"></i>Application Form
+                    </h3>
+                </div>
+                
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('apply', job_id=internship.id) }}">
+                        <div class="row">
+                            <!-- Full Name -->
+                            <div class="col-md-6 mb-3">
+                                <label for="applicant_name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="applicant_name" name="applicant_name" required
+                                       placeholder="Enter your full name">
+                            </div>
+                            
+                            <!-- Email -->
+                            <div class="col-md-6 mb-3">
+                                <label for="applicant_email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="applicant_email" name="applicant_email" required
+                                       placeholder="your.email@example.com">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <!-- Phone -->
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control" id="phone" name="phone" required
+                                       placeholder="+91 9876543210">
+                            </div>
+                            
+                            <!-- CGPA -->
+                            <div class="col-md-6 mb-3">
+                                <label for="cgpa" class="form-label">CGPA <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="cgpa" name="cgpa" required
+                                       min="0" max="10" step="0.01" placeholder="e.g., 8.5">
+                                <div class="form-text">Minimum required: {{ internship.min_cgpa }}</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Skills -->
+                        <div class="mb-3">
+                            <label for="skills" class="form-label">Skills <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="skills" name="skills" required
+                                   placeholder="e.g., Python, JavaScript, React, MySQL (comma-separated)">
+                            <div class="form-text">List your technical skills separated by commas</div>
+                        </div>
+                        
+                        <!-- Resume/CV -->
+                        <div class="mb-3">
+                            <label for="resume_text" class="form-label">Resume/CV Summary <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="resume_text" name="resume_text" rows="6" required
+                                      placeholder="Provide a summary of your education, experience, projects, and achievements..."></textarea>
+                            <div class="form-text">Since file upload is not available, please paste your resume content here</div>
+                        </div>
+                        
+                        <!-- Cover Letter -->
+                        <div class="mb-4">
+                            <label for="cover_letter" class="form-label">Cover Letter <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="cover_letter" name="cover_letter" rows="5" required
+                                      placeholder="Explain why you're interested in this internship and how you can contribute..."></textarea>
+                            <div class="form-text">Tell us why you're the perfect fit for this role</div>
+                        </div>
+                        
+                        <!-- Required Tech Stack Check -->
+                        <div class="alert alert-info">
+                            <strong>Required Tech Stack:</strong>
+                            <div class="mt-2">
+                                {% for tech in internship.tech_stack.split(',') %}
+                                    <span class="badge bg-primary me-1">{{ tech.strip() }}</span>
+                                {% endfor %}
+                            </div>
+                            <small class="d-block mt-2">Please ensure you have experience with these technologies</small>
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Application
+                            </button>
+                            <a href="{{ url_for('job_detail', job_id=internship.id) }}" class="btn btn-outline-secondary btn-lg px-5 ms-3">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Job
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

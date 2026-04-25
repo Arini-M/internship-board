@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Applications for {{ internship.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5">
+    <!-- Job Info Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="text-primary mb-1">{{ internship.title }}</h3>
+                            <h5 class="text-muted mb-0">{{ internship.company }}</h5>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-primary fs-6">{{ applications|length }} Applications</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Applications List -->
+    <div class="row">
+        {% if applications %}
+            {% for application in applications %}
+                <div class="col-xl-6 mb-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-light">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-user me-2"></i>{{ application.applicant_name }}
+                                </h6>
+                                <span class="badge bg-{{ 'success' if application.status == 'accepted' else 'danger' if application.status == 'rejected' else 'warning' }}">
+                                    {{ application.status.title() }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body">
+                            <!-- Basic Info -->
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <small class="text-muted">Email</small>
+                                    <p class="mb-1">{{ application.applicant_email }}</p>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Phone</small>
+                                    <p class="mb-1">{{ application.phone }}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <small class="text-muted">CGPA</small>
+                                    <p class="mb-1 fw-bold">{{ application.cgpa }}</p>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Applied On</small>
+                                    <p class="mb-1">{{ application.applied_date.strftime('%b %d, %Y') }}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Skills -->
+                            <div class="mb-3">
+                                <small class="text-muted">Skills</small>
+                                <div class="mt-1">
+                                    {% for skill in application.skills.split(',') %}
+                                        <span class="badge bg-light text-dark me-1 mb-1">{{ skill.strip() }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            
+                            <!-- Resume Summary -->
+                            <div class="mb-3">
+                                <small class="text-muted">Resume Summary</small>
+                                <p class="text-muted small">{{ application.resume_text[:200] }}{% if application.resume_text|length > 200 %}...{% endif %}</p>
+                            </div>
+                            
+                            <!-- Cover Letter -->
+                            <div class="mb-3">
+                                <small class="text-muted">Cover Letter</small>
+                                <p class="text-muted small">{{ application.cover_letter[:200] }}{% if application.cover_letter|length > 200 %}...{% endif %}</p>
+                            </div>
+                            
+                            <!-- Status Update Form -->
+                            <form method="POST" action="{{ url_for('update_application_status', application_id=application.id) }}" class="d-inline">
+                                <div class="row">
+                                    <div class="col-8">
+                                        <select name="status" class="form-select form-select-sm">
+                                            <option value="pending" {% if application.status == 'pending' %}selected{% endif %}>Pending</option>
+                                            <option value="accepted" {% if application.status == 'accepted' %}selected{% endif %}>Accepted</option>
+                                            <option value="rejected" {% if application.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-4">
+                                        <button type="submit" class="btn btn-primary btn-sm w-100">Update</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Expandable Details -->
+                        <div class="card-footer bg-transparent">
+                            <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#details-{{ application.id }}">
+                                <i class="fas fa-eye me-1"></i>View Full Details
+                            </button>
+                            
+                            <div class="collapse mt-3" id="details-{{ application.id }}">
+                                <div class="border-top pt-3">
+                                    <h6 class="text-primary">Full Resume</h6>
+                                    <p class="text-muted small">{{ application.resume_text }}</p>
+                                    
+                                    <h6 class="text-primary mt-3">Complete Cover Letter</h6>
+                                    <p class="text-muted small">{{ application.cover_letter }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No Applications Yet</h4>
+                    <p class="text-muted">No one has applied for this internship yet. Check back later.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Back Button -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="{{ url_for('job_detail', job_id=internship.id) }}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Job Details
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
